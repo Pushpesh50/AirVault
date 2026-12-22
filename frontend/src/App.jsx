@@ -1,0 +1,219 @@
+import { useEffect, useState } from 'react';
+import { Route, Routes, useLocation } from 'react-router-dom';
+import { Button, Input, Modal } from './components/common';
+import { MainLayout } from './components/layout';
+import { siteConfig } from './config/siteConfig';
+import { HomePage } from './pages/HomePage';
+import { SectionPage } from './pages/SectionPage';
+
+const ROUTE_TITLES = {
+  '/': 'AirVault | Advanced Air Parts Pty Ltd — Guildford NSW 2161',
+  '/catalogue': 'Spare Parts Catalogue | AirVault — Advanced Air Parts Pty Ltd',
+  '/trade-pricing': 'Trade Pricing | AirVault — Advanced Air Parts Pty Ltd',
+  '/dispatch': 'Dispatch & Guildford Counter | AirVault — Advanced Air Parts Pty Ltd',
+  '/contact': 'Trade Support | AirVault — Advanced Air Parts Pty Ltd',
+};
+
+export default function App() {
+  const location = useLocation();
+  const [quoteModalOpen, setQuoteModalOpen] = useState(false);
+  const [quoteSubmitted, setQuoteSubmitted] = useState(false);
+  const [quotePart, setQuotePart] = useState('');
+  const [quoteEmail, setQuoteEmail] = useState('');
+
+  useEffect(() => {
+    document.title =
+      ROUTE_TITLES[location.pathname] ??
+      'AirVault | Advanced Air Parts Pty Ltd — Guildford NSW 2161';
+  }, [location.pathname]);
+
+  const openQuoteModal = () => {
+    setQuoteSubmitted(false);
+    setQuoteModalOpen(true);
+  };
+
+  const handleQuoteSubmit = (event) => {
+    event.preventDefault();
+    if (!event.currentTarget.checkValidity()) {
+      event.currentTarget.querySelector(':invalid')?.focus();
+      return;
+    }
+    setQuoteSubmitted(true);
+  };
+
+  return (
+    <>
+      <MainLayout
+        headerProps={{
+          navItems: siteConfig.defaultNavItems,
+          primaryAction: {
+            label: 'Quick Quote',
+            onClick: openQuoteModal,
+          },
+        }}
+      >
+        <Routes>
+          <Route
+            path="/"
+            element={<HomePage onOpenQuoteModal={openQuoteModal} />}
+          />
+          <Route
+            path="/catalogue"
+            element={
+              <SectionPage
+                badge="Spare Parts"
+                title="HVAC & Refrigeration Spare Parts"
+                summary="Residential, commercial, and industrial spare parts stocked at Guildford NSW 2161 for licensed Australian tradespeople."
+                highlights={[
+                  'Air Filtration Media (Pleated, Bag & HEPA)',
+                  'Scroll, Rotary & Hermetic Compressors',
+                  'EC & PSC Condenser Fan Motors',
+                  '440VAC Run Capacitors & Refrigeration Brassware',
+                ]}
+                onOpenQuoteModal={openQuoteModal}
+              />
+            }
+          />
+          <Route
+            path="/trade-pricing"
+            element={
+              <SectionPage
+                badge="Trade Portal"
+                title="Licensed Australian Trade Pricing"
+                summary="Self-service trade account pricing and streamlined ordering for licensed refrigeration and air-conditioning contractors."
+                highlights={[
+                  'Tiered wholesale trade pricing (AUD ex/inc GST)',
+                  'ARCtick licence verification onboarding',
+                  'Instant PDF tax invoices with ABN details',
+                  'Saved job-site BOM & repeat part lists',
+                ]}
+                onOpenQuoteModal={openQuoteModal}
+              />
+            }
+          />
+          <Route
+            path="/dispatch"
+            element={
+              <SectionPage
+                badge="Fulfilment"
+                title="Guildford Counter & Automated Dispatch"
+                summary={`Fulfilled directly from ${siteConfig.address.formatted} with automated ${siteConfig.dispatch.carriers} tracking.`}
+                highlights={[
+                  `Guildford Counter: ${siteConfig.address.formatted}`,
+                  `Counter Hours: ${siteConfig.contact.counterHours}`,
+                  siteConfig.dispatch.cutoffNote,
+                  'Real-time StarTrack & AusPost consignment alerts',
+                ]}
+                onOpenQuoteModal={openQuoteModal}
+              />
+            }
+          />
+          <Route
+            path="/contact"
+            element={
+              <SectionPage
+                badge="Trade Support"
+                title="Contact Guildford Trade Counter"
+                summary="Speak directly with our HVAC parts specialists or reach our Guildford trade desk by phone or email."
+                highlights={[
+                  `Company: ${siteConfig.companyLegalName}`,
+                  `ABN: ${siteConfig.abn}`,
+                  `Phone: ${siteConfig.contact.phoneDisplay}`,
+                  `Email: ${siteConfig.contact.email}`,
+                ]}
+                onOpenQuoteModal={openQuoteModal}
+              />
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <SectionPage
+                badge="404"
+                title="Page Not Found"
+                summary="The page you requested could not be found. Return home or choose a section from the navigation bar."
+                onOpenQuoteModal={openQuoteModal}
+              />
+            }
+          />
+        </Routes>
+      </MainLayout>
+
+      <Modal
+        isOpen={quoteModalOpen}
+        onClose={() => setQuoteModalOpen(false)}
+        title="Quick Trade Quote Request"
+        subtitle={`${siteConfig.companyLegalName} · Guildford NSW 2161`}
+        size="md"
+        footer={
+          quoteSubmitted ? (
+            <Button
+              variant="primary"
+              label="Done"
+              onClick={() => setQuoteModalOpen(false)}
+            />
+          ) : (
+            <>
+              <Button
+                variant="outline"
+                label="Cancel"
+                onClick={() => setQuoteModalOpen(false)}
+              />
+              <Button
+                type="submit"
+                form="quick-quote-form"
+                variant="primary"
+                label="Submit Quote Request"
+              />
+            </>
+          )
+        }
+      >
+        {quoteSubmitted ? (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
+            <p className="font-bold">Quote Request Recorded</p>
+            <p className="mt-1">
+              Part requested: <strong>{quotePart}</strong>. Our Guildford trade
+              desk will reply to <strong>{quoteEmail}</strong>, or call{' '}
+              <a
+                href={siteConfig.contact.phoneHref}
+                className="font-semibold underline"
+              >
+                {siteConfig.contact.phoneDisplay}
+              </a>{' '}
+              for immediate counter availability.
+            </p>
+          </div>
+        ) : (
+          <form
+            id="quick-quote-form"
+            onSubmit={handleQuoteSubmit}
+            className="space-y-4"
+          >
+            <Input
+              name="quotePart"
+              label="Part Name, Model or SKU"
+              placeholder="e.g. 40uF 440VAC Run Capacitor or Fan Motor"
+              helperText="Include voltage, capacitance, or OEM reference if available."
+              required
+              data-autofocus
+              value={quotePart}
+              onChange={(e) => setQuotePart(e.target.value)}
+            />
+            <Input
+              name="quoteEmail"
+              type="email"
+              label="Trade Email Address"
+              placeholder="quotes@contractor.com.au"
+              helperText="Where our Guildford counter sends trade pricing."
+              required
+              autoComplete="email"
+              value={quoteEmail}
+              onChange={(e) => setQuoteEmail(e.target.value)}
+            />
+          </form>
+        )}
+      </Modal>
+    </>
+  );
+}

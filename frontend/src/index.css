@@ -1,0 +1,250 @@
+@import "tailwindcss";
+
+@theme {
+  --color-av-navy: #0b2545;
+  --color-av-navy-deep: #071930;
+  --color-av-steel: #13315c;
+  --color-av-blue: #0369a1;
+  --color-av-sky: #0ea5e9;
+  --color-av-copper: #b45309;
+  --color-av-amber: #d97706;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: #f8fafc;
+    color: #0f172a;
+    font-family:
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      'Helvetica Neue',
+      Arial,
+      sans-serif;
+  }
+}
+
+/* Accessible visually-hidden utility (keeps focusable skip links visible when focused) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background-color: #0b2545;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 10px 25px rgb(15 23 42 / 0.25);
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   Native <dialog> modal scroll containment & top-layer transitions
+   ============================================================================ */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(15 23 42 / 0.58);
+  backdrop-filter: blur(3px);
+}
+
+dialog.av-modal {
+  margin: auto;
+  padding: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 1rem;
+  background-color: #ffffff;
+  color: #0f172a;
+  box-shadow:
+    0 24px 48px -12px rgb(15 23 42 / 0.28),
+    0 8px 16px -6px rgb(15 23 42 / 0.12);
+  max-inline-size: calc(100dvw - 2rem);
+  max-block-size: calc(100dvh - 2rem);
+}
+
+dialog.av-modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.av-modal {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.985);
+    transition:
+      opacity 180ms ease,
+      transform 180ms ease,
+      overlay 180ms ease,
+      display 180ms ease;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.av-modal[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  dialog.av-modal::backdrop {
+    opacity: 0;
+    transition:
+      opacity 180ms ease,
+      overlay 180ms ease,
+      display 180ms ease;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.av-modal[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    dialog.av-modal[open] {
+      opacity: 0;
+      transform: translateY(0.5rem) scale(0.985);
+    }
+
+    dialog.av-modal[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+/* ============================================================================
+   Responsive Navigation Header (Popover on narrow, inline row when wide)
+   ============================================================================ */
+.av-site-header.is-measuring * {
+  transition: none !important;
+}
+
+.av-header-inner > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.av-menu-button {
+  anchor-name: --av-menu-button;
+}
+
+.av-site-menu {
+  position: fixed;
+  inset: auto;
+  inset-block-start: 4.5rem;
+  inset-block-start: anchor(--av-menu-button bottom);
+  inset-inline-end: 1rem;
+  inline-size: min(86dvw, 22rem);
+  max-inline-size: calc(100dvw - 2rem);
+  block-size: fit-content;
+  max-block-size: calc(100dvh - 6rem);
+  margin: 0;
+  margin-block-start: 0.5rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.av-site-menu:not(:is(:popover-open, .\:popover-open)) {
+  display: none;
+}
+
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+.av-site-header.is-wide .av-menu-button {
+  display: none;
+}
+
+.av-site-header.is-wide .av-site-menu {
+  position: static;
+  inset: auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.25rem;
+  inline-size: auto;
+  max-inline-size: none;
+  block-size: auto;
+  max-block-size: none;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.av-site-header.is-wide .av-site-menu::backdrop {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .av-site-header:not(.is-wide) .av-site-menu {
+    opacity: 0;
+    translate: 0 -0.35rem;
+    transition:
+      opacity 150ms ease,
+      translate 150ms ease,
+      overlay 150ms ease,
+      display 150ms ease;
+    transition-behavior: allow-discrete;
+  }
+
+  .av-site-header:not(.is-wide) .av-site-menu:is(:popover-open, .\:popover-open) {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .av-site-header:not(.is-wide) .av-site-menu:is(:popover-open, .\:popover-open) {
+      opacity: 0;
+      translate: 0 -0.35rem;
+    }
+  }
+}
+
+/* ============================================================================
+   Form Inputs: :user-invalid progressive styling alongside ARIA state
+   ============================================================================ */
+.av-input:is(:user-invalid, [aria-invalid="true"]) {
+  border-color: #b91c1c;
+  background-color: #fef2f2;
+}
+
+.av-input:is(:user-valid):not([aria-invalid="true"]) {
+  border-color: #15803d;
+}
