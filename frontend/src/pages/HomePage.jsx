@@ -199,6 +199,7 @@ export function HomePage({ onOpenQuoteModal }) {
           </div>
 
           <form
+            noValidate
             onSubmit={handleFormSubmit}
             className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2"
           >

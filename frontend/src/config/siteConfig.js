@@ -37,6 +37,7 @@ export const siteConfig = {
     { label: 'Trade Pricing', to: '/trade-pricing' },
     { label: 'Dispatch & Counter', to: '/dispatch' },
     { label: 'Trade Support', to: '/contact' },
+    { label: 'Trade Login', to: '/login' },
   ],
   footerLinkGroups: [
     {
@@ -51,11 +52,32 @@ export const siteConfig = {
     {
       title: 'Trade Ecosystem',
       links: [
-        { label: 'Self-Service Trade Portal', to: '/trade-pricing' },
+        { label: 'Trade Login', to: '/login' },
+        { label: 'Create Trade Account', to: '/register' },
+        { label: 'User Panel', to: '/account' },
         { label: 'Australia Post & StarTrack', to: '/dispatch' },
-        { label: 'Guildford Counter Pickup', to: '/dispatch#counter' },
-        { label: 'Contact Trade Desk', to: '/contact' },
       ],
     },
   ],
 };
+
+export function getNavItems(user) {
+  const publicItems = [
+    { label: 'Home', to: '/' },
+    { label: 'Spare Parts', to: '/catalogue' },
+    { label: 'Trade Pricing', to: '/trade-pricing' },
+    { label: 'Dispatch & Counter', to: '/dispatch' },
+    { label: 'Trade Support', to: '/contact' },
+  ];
+
+  if (!user) {
+    return [...publicItems, { label: 'Trade Login', to: '/login' }];
+  }
+
+  const portalItems = [{ label: 'User Panel', to: '/account' }];
+  if (user.role === 'admin') {
+    portalItems.push({ label: 'Web Admin', to: '/admin' });
+  }
+
+  return [...publicItems, ...portalItems];
+}

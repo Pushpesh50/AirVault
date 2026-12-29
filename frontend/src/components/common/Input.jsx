@@ -263,9 +263,10 @@ export function Input({
               type="button"
               onClick={() => setRevealed((prev) => !prev)}
               aria-pressed={revealed}
-              aria-label={revealed ? 'Hide password' : 'Show password'}
+              aria-label="Show password"
+              title={revealed ? 'Hide password' : 'Show password'}
               aria-describedby={toggleWarnId}
-              className="absolute right-1.5 inline-flex min-h-9 min-w-9 items-center justify-center rounded-md px-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-av-navy focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-av-blue"
+              className="absolute right-1.5 inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center rounded-md px-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-av-navy focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-av-blue"
             >
               {revealed ? (
                 <svg

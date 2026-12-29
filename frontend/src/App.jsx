@@ -1,10 +1,15 @@
-import { useEffect, useState } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Input, Modal } from './components/common';
 import { MainLayout } from './components/layout';
-import { siteConfig } from './config/siteConfig';
+import { getNavItems, siteConfig } from './config/siteConfig';
 import { HomePage } from './pages/HomePage';
 import { SectionPage } from './pages/SectionPage';
+import { AuthPage } from './pages/AuthPage';
+import { AccountPage } from './pages/AccountPage';
+import { AdminPage } from './pages/AdminPage';
+import { RequireAuth } from './auth/RequireAuth';
+import { useAuth } from './auth/useAuth';
 
 const ROUTE_TITLES = {
   '/': 'AirVault | Advanced Air Parts Pty Ltd — Guildford NSW 2161',
@@ -12,14 +17,29 @@ const ROUTE_TITLES = {
   '/trade-pricing': 'Trade Pricing | AirVault — Advanced Air Parts Pty Ltd',
   '/dispatch': 'Dispatch & Guildford Counter | AirVault — Advanced Air Parts Pty Ltd',
   '/contact': 'Trade Support | AirVault — Advanced Air Parts Pty Ltd',
+  '/login': 'Trade Login | AirVault — Advanced Air Parts Pty Ltd',
+  '/register': 'Create Trade Account | AirVault — Advanced Air Parts Pty Ltd',
+  '/account': 'Trade Account | AirVault — Advanced Air Parts Pty Ltd',
+  '/admin': 'Admin Workspace | AirVault — Advanced Air Parts Pty Ltd',
 };
 
 export default function App() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [quoteSubmitted, setQuoteSubmitted] = useState(false);
   const [quotePart, setQuotePart] = useState('');
   const [quoteEmail, setQuoteEmail] = useState('');
+
+  const navItems = useMemo(() => getNavItems(user), [user]);
+
+  const handleLogout = () => {
+    logout();
+    if (location.pathname === '/account' || location.pathname === '/admin') {
+      navigate('/login', { replace: true });
+    }
+  };
 
   useEffect(() => {
     document.title =
@@ -29,6 +49,9 @@ export default function App() {
 
   const openQuoteModal = () => {
     setQuoteSubmitted(false);
+    if (!quoteEmail && user?.email) {
+      setQuoteEmail(user.email);
+    }
     setQuoteModalOpen(true);
   };
 
@@ -45,7 +68,9 @@ export default function App() {
     <>
       <MainLayout
         headerProps={{
-          navItems: siteConfig.defaultNavItems,
+          navItems,
+          authUser: user,
+          onLogout: handleLogout,
           primaryAction: {
             label: 'Quick Quote',
             onClick: openQuoteModal,
@@ -125,6 +150,17 @@ export default function App() {
               />
             }
           />
+          <Route path="/login" element={<AuthPage key="login" mode="login" />} />
+          <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+          <Route element={<RequireAuth />}>
+            <Route
+              path="/account"
+              element={<AccountPage onOpenQuoteModal={openQuoteModal} />}
+            />
+          </Route>
+          <Route element={<RequireAuth admin />}>
+            <Route path="/admin" element={<AdminPage />} />
+          </Route>
           <Route
             path="*"
             element={
@@ -187,6 +223,7 @@ export default function App() {
         ) : (
           <form
             id="quick-quote-form"
+            noValidate
             onSubmit={handleQuoteSubmit}
             className="space-y-4"
           >

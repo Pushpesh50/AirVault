@@ -184,7 +184,8 @@ dialog.av-modal[open] {
   }
 }
 
-.av-site-header.is-wide .av-menu-button {
+.av-site-header.is-wide .av-menu-button,
+.av-site-header.is-wide .av-mobile-only-item {
   display: none;
 }
 

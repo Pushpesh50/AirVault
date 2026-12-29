@@ -22,6 +22,8 @@ export function Header({
   onPrimaryAction,
   phoneDisplay = siteConfig.contact.phoneDisplay,
   phoneHref = siteConfig.contact.phoneHref,
+  authUser = null,
+  onLogout,
   showUtilityBar = true,
   className = '',
 }) {
@@ -33,6 +35,8 @@ export function Header({
 
   const [isWide, setIsWide] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const isSignedIn = Boolean(authUser);
+  const primaryLabel = primaryAction?.label;
 
   // Conditionally load popover polyfill only if browser lacks native Popover API
   useEffect(() => {
@@ -117,7 +121,7 @@ export function Header({
       observer.disconnect();
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [navItems, primaryAction?.label]);
+  }, [navItems, primaryLabel, isSignedIn]);
 
   // Keep React aria-expanded synced with native popover toggle events
   useEffect(() => {
@@ -152,11 +156,17 @@ export function Header({
     }
   };
 
+  const handleLogoutClick = () => {
+    closeMobileMenu();
+    onLogout?.();
+  };
+
   return (
     <header
       ref={headerRef}
       className={[
-        'av-site-header is-wide sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md',
+        'av-site-header sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md',
+        isWide ? 'is-wide' : '',
         className,
       ]
         .filter(Boolean)
@@ -194,6 +204,28 @@ export function Header({
               >
                 Trade Desk: {phoneDisplay}
               </a>
+              {authUser ? (
+                <>
+                  <span className="text-slate-400" aria-hidden="true">
+                    |
+                  </span>
+                  <span className="text-slate-200">
+                    Signed in:{' '}
+                    <strong className="font-semibold text-white">
+                      {authUser.name}
+                    </strong>
+                  </span>
+                  {onLogout ? (
+                    <button
+                      type="button"
+                      onClick={handleLogoutClick}
+                      className="cursor-pointer font-semibold text-sky-200 underline-offset-4 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
+                    >
+                      Sign out
+                    </button>
+                  ) : null}
+                </>
+              ) : null}
             </div>
           </div>
         </div>
@@ -277,8 +309,23 @@ export function Header({
                 </li>
               ))}
 
+              {!isWide && authUser && onLogout ? (
+                <li className="av-mobile-only-item mt-2 border-t border-slate-200 pt-2">
+                  <div className="px-3.5 py-1.5 text-xs text-slate-500">
+                    Signed in as <strong className="text-av-navy">{authUser.name}</strong>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="md"
+                    fullWidth
+                    label="Sign out"
+                    onClick={handleLogoutClick}
+                  />
+                </li>
+              ) : null}
+
               {!isWide && primaryAction ? (
-                <li className="mt-2 border-t border-slate-200 pt-2">
+                <li className="av-mobile-only-item mt-2 border-t border-slate-200 pt-2 min-[400px]:hidden">
                   {primaryAction.to ? (
                     <Link
                       to={primaryAction.to}
