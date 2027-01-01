@@ -1,10 +1,5 @@
 import { siteConfig } from '../../config/siteConfig';
 
-/**
- * Sticky floating Trade Desk call button.
- * Renders a semantic <a href="tel:..."> control so mobile devices dial directly
- * and desktop browsers hand off cleanly to the configured calling app.
- */
 export function StickyCallButton({
   label = siteConfig.contact.stickyButtonLabel,
   phoneDisplay = siteConfig.contact.phoneDisplay,
@@ -13,20 +8,12 @@ export function StickyCallButton({
   position = 'bottom-right',
   className = '',
 }) {
-  const positionClasses =
-    position === 'bottom-left'
-      ? 'left-4 sm:left-6'
-      : 'right-4 sm:right-6';
+  const positionClass =
+    position === 'bottom-left' ? 'left-4 sm:left-6' : 'right-4 sm:right-6';
 
   return (
     <div
-      className={[
-        'pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 sm:bottom-6',
-        positionClasses,
-        className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      className={`pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 sm:bottom-6 ${positionClass} ${className}`.trim()}
     >
       <a
         href={phoneHref}

@@ -1,11 +1,3 @@
-/**
- * Central brand, Guildford warehouse, and navigation configuration for AirVault
- * (Advanced Air Parts Pty Ltd).
- *
- * NOTE: The ABN, street address, phone number, and email below contain
- * Guildford NSW 2161 placeholder details. Replace them with the company's
- * verified registration and trade counter contact details before production launch.
- */
 export const siteConfig = {
   brandName: 'AirVault',
   brandSubtitle: 'by Advanced Air Parts',

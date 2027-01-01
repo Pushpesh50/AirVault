@@ -4,11 +4,6 @@ import { BrandLogo } from '../common/BrandLogo';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-/**
- * Brand footer for AirVault / Advanced Air Parts Pty Ltd.
- * Displays Guildford NSW 2161 warehouse location, ABN registration details,
- * trade desk contact information, dispatch partners, and configurable link columns.
- */
 export function Footer({
   brandName = siteConfig.brandName,
   companyLegalName = siteConfig.companyLegalName,
@@ -19,19 +14,12 @@ export function Footer({
   linkGroups = siteConfig.footerLinkGroups,
   className = '',
 }) {
-
   return (
     <footer
-      className={[
-        'mt-auto border-t border-slate-800 bg-av-navy-deep text-slate-300',
-        className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      className={`mt-auto border-t border-slate-800 bg-av-navy-deep text-slate-300 ${className}`.trim()}
     >
       <div className="mx-auto max-w-7xl px-4 pt-12 pb-24 sm:px-6 sm:pb-12 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Brand & Guildford ABN Details */}
           <div className="space-y-5 lg:col-span-5">
             <Link
               to="/"
@@ -103,7 +91,6 @@ export function Footer({
             </div>
           </div>
 
-          {/* Configurable Footer Navigation Groups */}
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:col-span-7 lg:grid-cols-3">
             {linkGroups.map((group) => (
               <div key={group.title}>

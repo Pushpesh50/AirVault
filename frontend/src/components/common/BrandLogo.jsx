@@ -1,9 +1,5 @@
 import { siteConfig } from '../../config/siteConfig';
 
-/**
- * AirVault / Advanced Air Parts geometric brand mark and lockup.
- * Decorative icon SVG is hidden from assistive technology because visible brand text follows.
- */
 export function BrandLogo({
   brandName = siteConfig.brandName,
   subtitle = siteConfig.brandSubtitle,
@@ -43,7 +39,7 @@ export function BrandLogo({
         >
           {brandName}
         </span>
-        {subtitle && !compact ? (
+        {subtitle && !compact && (
           <span
             className={`hidden text-[11px] font-medium tracking-wide uppercase sm:block ${
               isDarkSurface ? 'text-slate-300' : 'text-slate-600'
@@ -51,7 +47,7 @@ export function BrandLogo({
           >
             {subtitle}
           </span>
-        ) : null}
+        )}
       </span>
     </span>
   );

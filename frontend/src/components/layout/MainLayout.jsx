@@ -2,9 +2,6 @@ import { StickyCallButton } from '../common/StickyCallButton';
 import { Footer } from './Footer';
 import { Header } from './Header';
 
-/**
- * Shared page shell combining Header, main landmark, Footer, and StickyCallButton.
- */
 export function MainLayout({
   children,
   headerProps = {},
@@ -22,7 +19,7 @@ export function MainLayout({
 
       <Footer {...footerProps} />
 
-      {showStickyCall ? <StickyCallButton {...stickyCallProps} /> : null}
+      {showStickyCall && <StickyCallButton {...stickyCallProps} />}
     </div>
   );
 }

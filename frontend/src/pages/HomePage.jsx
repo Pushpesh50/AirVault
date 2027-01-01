@@ -71,7 +71,6 @@ export function HomePage({ onOpenQuoteModal }) {
 
   return (
     <div>
-      {/* Hero Banner */}
       <section className="border-b border-slate-200 bg-linear-to-br from-av-navy via-av-steel to-av-navy-deep text-white">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
@@ -150,7 +149,6 @@ export function HomePage({ onOpenQuoteModal }) {
       </section>
 
       <div className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-        {/* Value Pillars */}
         <section aria-labelledby="heading-trade-pillars">
           <h2 id="heading-trade-pillars" className="visually-hidden">
             Trade Supply Advantages
@@ -172,7 +170,6 @@ export function HomePage({ onOpenQuoteModal }) {
           </div>
         </section>
 
-        {/* Trade Parts & Account Inquiry */}
         <section
           aria-labelledby="heading-trade-inquiry"
           className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8"
@@ -291,7 +288,7 @@ export function HomePage({ onOpenQuoteModal }) {
             </div>
           </form>
 
-          {submittedInquiry ? (
+          {submittedInquiry && (
             <div
               role="status"
               className="mt-6 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-950"
@@ -311,11 +308,10 @@ export function HomePage({ onOpenQuoteModal }) {
                 .
               </p>
             </div>
-          ) : null}
+          )}
         </section>
       </div>
 
-      {/* Dispatch Modal */}
       <Modal
         isOpen={dispatchModalOpen}
         onClose={() => setDispatchModalOpen(false)}

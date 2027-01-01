@@ -1,8 +1,3 @@
-/**
- * Reusable accessible Button component for AirVault.
- * Supports both `label` prop and `children` content, loading/disabled states,
- * leading/trailing decorative icons, and WCAG-compliant focus rings and target sizes.
- */
 const VARIANT_CLASSES = {
   primary:
     'bg-av-blue text-white border border-transparent shadow-sm hover:bg-av-steel active:bg-av-navy focus-visible:outline-av-blue',
@@ -41,26 +36,16 @@ export function Button({
 }) {
   const isDisabled = disabled || loading;
   const content = children ?? label;
+  const variantClass = VARIANT_CLASSES[variant] ?? VARIANT_CLASSES.primary;
+  const sizeClass = SIZE_CLASSES[size] ?? SIZE_CLASSES.md;
 
   return (
     <button
       ref={ref}
       type={type}
       disabled={isDisabled}
-      aria-busy={loading ? 'true' : undefined}
-      className={[
-        'inline-flex items-center justify-center font-semibold leading-snug transition-colors duration-150',
-        'cursor-pointer select-none',
-        'focus-visible:outline-2 focus-visible:outline-offset-2',
-        'disabled:cursor-not-allowed disabled:opacity-55',
-        'pointer-coarse:min-h-12',
-        VARIANT_CLASSES[variant] ?? VARIANT_CLASSES.primary,
-        SIZE_CLASSES[size] ?? SIZE_CLASSES.md,
-        fullWidth ? 'w-full' : '',
-        className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      aria-busy={loading || undefined}
+      className={`inline-flex items-center justify-center font-semibold leading-snug transition-colors duration-150 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-55 pointer-coarse:min-h-12 ${variantClass} ${sizeClass} ${fullWidth ? 'w-full' : ''} ${className}`.trim()}
       {...rest}
     >
       {loading ? (
@@ -68,19 +53,23 @@ export function Button({
           aria-hidden="true"
           className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
         />
-      ) : leftIcon ? (
-        <span aria-hidden="true" className="inline-flex shrink-0 items-center">
-          {leftIcon}
-        </span>
-      ) : null}
+      ) : (
+        leftIcon && (
+          <span aria-hidden="true" className="inline-flex shrink-0 items-center">
+            {leftIcon}
+          </span>
+        )
+      )}
 
-      {content ? <span>{content}</span> : null}
+      {content !== undefined && content !== null && content !== '' && (
+        <span>{content}</span>
+      )}
 
-      {!loading && rightIcon ? (
+      {!loading && rightIcon && (
         <span aria-hidden="true" className="inline-flex shrink-0 items-center">
           {rightIcon}
         </span>
-      ) : null}
+      )}
     </button>
   );
 }

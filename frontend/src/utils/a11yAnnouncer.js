@@ -1,9 +1,3 @@
-/**
- * Single centralized polite live region for announcing form validation errors
- * after field blur/change without creating duplicate live regions per field.
- * Follows Modern Web Guidance for accessible error announcements.
- */
-
 let announcerEl = null;
 let announceTimer = null;
 let lastFieldId = null;
@@ -22,10 +16,7 @@ function ensureAnnouncer() {
   return announcerEl;
 }
 
-/**
- * Announces a field validation error politely after a short delay so it does
- * not interrupt the screen reader announcing the next focused element.
- */
+// Slight delay keeps the live region from interrupting focus change announcements.
 export function announceFieldError(fieldId, label, message) {
   const el = ensureAnnouncer();
   if (!el || !message) return;
@@ -45,9 +36,6 @@ export function announceFieldError(fieldId, label, message) {
   }, 450);
 }
 
-/**
- * Clears any pending or active error announcement when the field becomes valid.
- */
 export function clearFieldAnnouncement(fieldId) {
   if (lastFieldId !== fieldId) return;
   if (announceTimer) {

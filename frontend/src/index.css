@@ -38,7 +38,7 @@
   }
 }
 
-/* Accessible visually-hidden utility (keeps focusable skip links visible when focused) */
+/* Screen-reader only unless focused (keeps skip links visible on keyboard focus) */
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;
   clip-path: inset(50%) !important;
@@ -67,9 +67,7 @@
   outline-offset: 2px;
 }
 
-/* ============================================================================
-   Native <dialog> modal scroll containment & top-layer transitions
-   ============================================================================ */
+/* Modal dialog */
 dialog:modal {
   overscroll-behavior: contain;
 }
@@ -142,9 +140,7 @@ dialog.av-modal[open] {
   }
 }
 
-/* ============================================================================
-   Responsive Navigation Header (Popover on narrow, inline row when wide)
-   ============================================================================ */
+/* Responsive header navigation */
 .av-site-header.is-measuring * {
   transition: none !important;
 }
@@ -238,9 +234,7 @@ dialog.av-modal[open] {
   }
 }
 
-/* ============================================================================
-   Form Inputs: :user-invalid progressive styling alongside ARIA state
-   ============================================================================ */
+/* Input validation states */
 .av-input:is(:user-invalid, [aria-invalid="true"]) {
   border-color: #b91c1c;
   background-color: #fef2f2;

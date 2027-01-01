@@ -2,9 +2,6 @@ import { Link } from 'react-router-dom';
 import { Button } from '../components/common';
 import { siteConfig } from '../config/siteConfig';
 
-/**
- * Standard content page layout for AirVault sections.
- */
 export function SectionPage({
   title,
   badge,
@@ -27,7 +24,7 @@ export function SectionPage({
           {summary}
         </p>
 
-        {highlights.length > 0 ? (
+        {highlights.length > 0 && (
           <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {highlights.map((item) => (
               <li
@@ -38,7 +35,7 @@ export function SectionPage({
               </li>
             ))}
           </ul>
-        ) : null}
+        )}
 
         <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-6">
           <Link

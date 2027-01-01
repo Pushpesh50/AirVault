@@ -7,14 +7,6 @@ const MODAL_SIZES = {
   xl: 'w-full max-w-4xl',
 };
 
-/**
- * Accessible Modal component built on the native <dialog> element and showModal().
- * Follows Modern Web Guidance:
- * - Native top-layer promotion, inert background, focus containment, and focus restoration
- * - Supports closedby="any" (light-dismiss) with pointerdown/pointerup bounding-box fallback
- * - Preserves root scrollbar via CSS overscroll-behavior: contain (no body overflow lock)
- * - Resets dialog.returnValue on close to avoid stale values across openings
- */
 export function Modal({
   isOpen,
   onClose,
@@ -33,11 +25,12 @@ export function Modal({
   const titleId = useId();
   const pressedOutsideRef = useRef(false);
 
-  const closedByValue = !closeOnEsc
-    ? 'none'
-    : closeOnBackdropClick
-      ? 'any'
-      : 'closerequest';
+  let closedBy = 'closerequest';
+  if (!closeOnEsc) {
+    closedBy = 'none';
+  } else if (closeOnBackdropClick) {
+    closedBy = 'any';
+  }
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -45,18 +38,16 @@ export function Modal({
 
     if (isOpen && !dialog.open) {
       dialog.showModal();
-      const target =
+      const focusTarget =
         initialFocusRef?.current ??
         dialog.querySelector('[data-autofocus], [autofocus]');
-      if (target && typeof target.focus === 'function') {
-        target.focus();
-      }
+      focusTarget?.focus?.();
     } else if (!isOpen && dialog.open) {
       dialog.close();
     }
   }, [isOpen, initialFocusRef]);
 
-  // Fallback light-dismiss for browsers without <dialog closedby="any"> (e.g. Safari)
+  // Fallback backdrop click handling for browsers without dialog.closedBy
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || !closeOnBackdropClick || !closeOnEsc) return undefined;
@@ -108,6 +99,8 @@ export function Modal({
     }
   };
 
+  const sizeClass = MODAL_SIZES[size] ?? MODAL_SIZES.md;
+
   return (
     <dialog
       ref={dialogRef}
@@ -115,28 +108,22 @@ export function Modal({
       aria-label={!title ? ariaLabel || 'Modal dialog' : undefined}
       onCancel={handleCancel}
       onClose={handleClose}
-      {...({ closedby: closedByValue })}
-      className={[
-        'av-modal text-left',
-        MODAL_SIZES[size] ?? MODAL_SIZES.md,
-        className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      closedby={closedBy}
+      className={`av-modal text-left ${sizeClass} ${className}`.trim()}
     >
       <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
         <div className="min-w-0">
-          {title ? (
-            <h1
+          {title && (
+            <h2
               id={titleId}
               className="text-lg font-bold leading-snug text-av-navy sm:text-xl"
             >
               {title}
-            </h1>
-          ) : null}
-          {subtitle ? (
+            </h2>
+          )}
+          {subtitle && (
             <p className="mt-1 text-sm text-slate-600">{subtitle}</p>
-          ) : null}
+          )}
         </div>
 
         <button
@@ -164,11 +151,11 @@ export function Modal({
         {children}
       </div>
 
-      {footer ? (
+      {footer && (
         <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 bg-slate-50 px-5 py-3.5 sm:px-6">
           {footer}
         </div>
-      ) : null}
+      )}
     </dialog>
   );
 }
