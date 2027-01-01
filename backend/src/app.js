@@ -3,6 +3,7 @@ import cors from 'cors';
 import { rateLimit } from 'express-rate-limit';
 import { getDatabaseStatus } from './config/database.js';
 import { createAuthRouter } from './routes/authRoutes.js';
+import { adminRouter } from './routes/adminRoutes.js';
 
 function parseAllowedOrigins(rawOrigin = process.env.CLIENT_ORIGIN) {
   const parsed = (rawOrigin || '')
@@ -52,6 +53,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/auth', createAuthRouter({ authLimiter }));
+app.use('/api/admin', adminRouter);
 app.use((_req, res) => res.status(404).json({ message: 'Route not found.' }));
 
 app.use((error, _req, res, _next) => {
@@ -61,8 +63,8 @@ app.use((error, _req, res, _next) => {
   if (error?.type === 'entity.too.large') {
     return res.status(413).json({ message: 'Request payload is too large.' });
   }
-  if (error?.name === 'ValidationError') {
-    return res.status(400).json({ message: 'Validation failed for the provided input.' });
+  if (error?.name === 'ValidationError' || error?.name === 'CastError') {
+    return res.status(400).json({ message: 'Invalid request data.' });
   }
   console.error(error);
   return res.status(500).json({ message: 'An unexpected server error occurred.' });

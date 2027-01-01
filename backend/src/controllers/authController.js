@@ -15,7 +15,7 @@ function authResponse(user) {
   return { token: createToken(user), user: user.toJSON() };
 }
 
-function normalizeAbn(rawAbn) {
+export function normalizeAbn(rawAbn) {
   if (rawAbn === undefined || rawAbn === null || rawAbn === '') {
     return { valid: true, value: '' };
   }
@@ -117,4 +117,48 @@ export async function login(req, res, next) {
 
 export function currentUser(req, res) {
   return res.json({ user: req.user.toJSON() });
+}
+
+export async function updateCurrentUser(req, res, next) {
+  try {
+    const body = req.body ?? {};
+    const updates = {};
+
+    if (body.name !== undefined) {
+      if (typeof body.name !== 'string') {
+        return res.status(400).json({ message: 'Full name must be text.' });
+      }
+      const trimmedName = body.name.trim();
+      if (trimmedName.length < 2 || trimmedName.length > 100) {
+        return res.status(400).json({ message: 'Full name must be between 2 and 100 characters.' });
+      }
+      updates.name = trimmedName;
+    }
+
+    if (body.companyName !== undefined) {
+      if (typeof body.companyName !== 'string' || body.companyName.trim().length > 160) {
+        return res.status(400).json({ message: 'Company name must be 160 characters or fewer.' });
+      }
+      updates.companyName = body.companyName.trim();
+    }
+
+    if (body.abn !== undefined) {
+      const abnResult = normalizeAbn(body.abn);
+      if (!abnResult.valid) {
+        return res.status(400).json({ message: abnResult.message });
+      }
+      updates.abn = abnResult.value;
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ message: 'Provide at least one profile field to update.' });
+    }
+
+    Object.assign(req.user, updates);
+    await req.user.save();
+
+    return res.json({ user: req.user.toJSON() });
+  } catch (error) {
+    return next(error);
+  }
 }

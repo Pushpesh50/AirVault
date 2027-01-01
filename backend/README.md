@@ -6,5 +6,8 @@ Express API backed by MongoDB. Copy `.env.example` to `.env`, set a unique `JWT_
 - `POST /api/auth/register`
 - `POST /api/auth/login`
 - `GET /api/auth/me` (Bearer JWT)
+- `PATCH /api/auth/me` (Bearer JWT)
+- `GET /api/admin/users` (Admin Bearer JWT)
+- `PATCH /api/admin/users/:id` (Admin Bearer JWT)
 
-Public registration always creates a `trade` user. Admin role assignment must happen through a trusted database/admin process.
+Run tests with `npm test`. Public registration always creates a `trade` user. Run `npm run seed:admin` (or `npm run seed:admin -- user@example.com`) locally to create or promote an admin account.

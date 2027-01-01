@@ -23,14 +23,6 @@ export function Modal({
 }) {
   const dialogRef = useRef(null);
   const titleId = useId();
-  const pressedOutsideRef = useRef(false);
-
-  let closedBy = 'closerequest';
-  if (!closeOnEsc) {
-    closedBy = 'none';
-  } else if (closeOnBackdropClick) {
-    closedBy = 'any';
-  }
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -47,40 +39,15 @@ export function Modal({
     }
   }, [isOpen, initialFocusRef]);
 
-  // Fallback backdrop click handling for browsers without dialog.closedBy
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog || !closeOnBackdropClick || !closeOnEsc) return undefined;
-    if ('closedBy' in HTMLDialogElement.prototype) return undefined;
-
-    const isOutside = (event) => {
-      const rect = dialog.getBoundingClientRect();
-      return (
-        event.clientX < rect.left ||
-        event.clientX > rect.right ||
-        event.clientY < rect.top ||
-        event.clientY > rect.bottom
-      );
-    };
-
-    const handlePointerDown = (event) => {
-      pressedOutsideRef.current = isOutside(event);
-    };
-
-    const handlePointerUp = (event) => {
-      if (pressedOutsideRef.current && isOutside(event)) {
-        dialog.close('backdrop');
-      }
-      pressedOutsideRef.current = false;
-    };
-
-    dialog.addEventListener('pointerdown', handlePointerDown);
-    dialog.addEventListener('pointerup', handlePointerUp);
-    return () => {
-      dialog.removeEventListener('pointerdown', handlePointerDown);
-      dialog.removeEventListener('pointerup', handlePointerUp);
-    };
-  }, [closeOnBackdropClick, closeOnEsc]);
+  const handleBackdropMouseDown = (event) => {
+    if (
+      closeOnBackdropClick &&
+      closeOnEsc &&
+      event.target === dialogRef.current
+    ) {
+      dialogRef.current.close('backdrop');
+    }
+  };
 
   const handleCancel = (event) => {
     if (!closeOnEsc) {
@@ -106,9 +73,9 @@ export function Modal({
       ref={dialogRef}
       aria-labelledby={title ? titleId : undefined}
       aria-label={!title ? ariaLabel || 'Modal dialog' : undefined}
+      onMouseDown={handleBackdropMouseDown}
       onCancel={handleCancel}
       onClose={handleClose}
-      closedby={closedBy}
       className={`av-modal text-left ${sizeClass} ${className}`.trim()}
     >
       <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">

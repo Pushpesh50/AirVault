@@ -23,6 +23,57 @@ const ROUTE_TITLES = {
   '/admin': 'Admin Workspace | AirVault — Advanced Air Parts Pty Ltd',
 };
 
+const CATALOGUE_CATEGORIES = [
+  {
+    key: 'filtration',
+    label: 'Air Filtration Media',
+    description:
+      'G4 pleated panels, F5–F9 pocket bags, and commercial HEPA filtration media stocked at Guildford NSW 2161.',
+    items: [
+      'G4 Pleated Cardboard & Galvanised Frame Filters',
+      'F5–F9 Synthetic Multi-Pocket Bag Filters',
+      'Commercial Deep-Pleat HEPA Modules',
+      'Washable Foam & Kitchen Grease Baffle Media',
+    ],
+  },
+  {
+    key: 'compressors',
+    label: 'Compressors & Fan Motors',
+    description:
+      'Residential and commercial scroll, rotary, and hermetic compressors alongside EC and PSC condenser fan motors.',
+    items: [
+      'Fixed-Speed & Inverter Scroll Compressors',
+      'Hermetic & Rotary Replacement Compressors',
+      'EC High-Efficiency Condenser Fan Motors',
+      'Universal Multi-Mount PSC Blower Motors',
+    ],
+  },
+  {
+    key: 'capacitors',
+    label: 'Run Capacitors',
+    description:
+      '440VAC/450VAC motor run and dual-rated capacitors tested for Australian summer ambient temperatures.',
+    items: [
+      'Single-Value 440VAC Motor Run Capacitors (2uF–80uF)',
+      'Dual-Rated Compressor & Fan Capacitors',
+      'Quick-Connect Spade Terminal Packs',
+      'Hard-Start Relay & Potential Relay Kits',
+    ],
+  },
+  {
+    key: 'brassware',
+    label: 'Refrigeration Brassware',
+    description:
+      'Heavy-duty forged brass fittings, service valves, and isolation ball valves for field installations.',
+    items: [
+      'SAE Flare Nuts, Unions & Reducer Couplings',
+      'Access Tees, Schrader Cores & Brass Caps',
+      'Quarter-Turn Refrigeration Isolation Ball Valves',
+      'Sight Glasses & Liquid Line Filter Driers',
+    ],
+  },
+];
+
 export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -48,6 +99,9 @@ export default function App() {
   }, [location.pathname]);
 
   const openQuoteModal = () => {
+    if (quoteSubmitted) {
+      setQuotePart('');
+    }
     setQuoteSubmitted(false);
     if (!quoteEmail && user?.email) {
       setQuoteEmail(user.email);
@@ -95,6 +149,7 @@ export default function App() {
                   'EC & PSC Condenser Fan Motors',
                   '440VAC Run Capacitors & Refrigeration Brassware',
                 ]}
+                categories={CATALOGUE_CATEGORIES}
                 onOpenQuoteModal={openQuoteModal}
               />
             }

@@ -1,5 +1,10 @@
 import { Router } from 'express';
-import { currentUser, login, register } from '../controllers/authController.js';
+import {
+  currentUser,
+  login,
+  register,
+  updateCurrentUser,
+} from '../controllers/authController.js';
 import { requireAuth } from '../middleware/auth.js';
 
 export function createAuthRouter({ authLimiter } = {}) {
@@ -9,6 +14,7 @@ export function createAuthRouter({ authLimiter } = {}) {
   router.post('/register', ...limitMiddleware, register);
   router.post('/login', ...limitMiddleware, login);
   router.get('/me', requireAuth, currentUser);
+  router.patch('/me', requireAuth, updateCurrentUser);
 
   return router;
 }
