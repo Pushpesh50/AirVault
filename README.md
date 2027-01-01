@@ -22,10 +22,23 @@ Requirements: Node.js 20.19+ (or 22.12+) and a running MongoDB instance.
 
 The frontend runs at `http://localhost:5173` (pointing to `http://localhost:5000/api`); the API runs at `http://localhost:5000`. The health endpoint is `GET /api/health`.
 
-## Authentication endpoints
+## Authentication & admin access
 
 - `POST /api/auth/register` — create a trade account. Public registration cannot assign the admin role.
 - `POST /api/auth/login` — return a signed JWT and user profile.
 - `GET /api/auth/me` — return the signed-in profile (`Authorization: Bearer <token>`).
+- `PATCH /api/auth/me` — update your name, company name, or ABN (`Authorization: Bearer <token>`).
+- `GET /api/admin/users` — return registered accounts and counts (requires `admin` role).
+- `PATCH /api/admin/users/:id` — update an account's role or active status (requires `admin` role).
 
-The admin workspace is at `/admin` and requires a user whose MongoDB role is `admin`. Create or promote admin accounts through a trusted database/admin process; there is no public admin registration route.
+To open `/admin` locally, create or promote an admin account in one command from the root folder:
+
+```bash
+npm run seed:admin
+```
+
+Or promote an existing registered email:
+
+```bash
+npm run seed:admin -- your-email@example.com
+```

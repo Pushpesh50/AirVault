@@ -1,10 +1,10 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { siteConfig } from '../../config/siteConfig';
 import { BrandLogo } from '../common/BrandLogo';
 import { Button } from '../common/Button';
 
-function MenuToggleIcon({ open }) {
+function MenuIcon({ open }) {
   return (
     <svg
       aria-hidden="true"
@@ -40,110 +40,36 @@ export function Header({
   className = '',
 }) {
   const menuId = useId();
-  const headerRef = useRef(null);
-  const innerRef = useRef(null);
-  const menuRef = useRef(null);
-  const lastCollapsedWidthRef = useRef(0);
-
-  const [isWide, setIsWide] = useState(true);
+  const navRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const isSignedIn = Boolean(authUser);
-  const primaryLabel = primaryAction?.label;
 
   useEffect(() => {
-    if (
-      typeof HTMLElement !== 'undefined' &&
-      !Object.hasOwn(HTMLElement.prototype, 'popover')
-    ) {
-      import('@oddbird/popover-polyfill');
-    }
-  }, []);
+    if (!menuOpen) return undefined;
 
-  useLayoutEffect(() => {
-    const header = headerRef.current;
-    const inner = innerRef.current;
-    const menu = menuRef.current;
-    if (!header || !inner || !menu) return undefined;
-
-    let rafId = null;
-
-    const syncLayout = (forceMeasure = false) => {
-      const currentWidth = header.getBoundingClientRect().width;
-      const currentlyWide = header.classList.contains('is-wide');
-
-      // Skip re-measuring while collapsed unless the header gets wider
-      if (
-        !forceMeasure &&
-        !currentlyWide &&
-        currentWidth <= lastCollapsedWidthRef.current
-      ) {
-        return;
-      }
-
-      header.classList.add('is-measuring', 'is-wide');
-      const fits = inner.scrollWidth <= inner.clientWidth + 1;
-
-      if (fits) {
-        lastCollapsedWidthRef.current = 0;
-        if (menu.hasAttribute('popover')) {
-          menu.removeAttribute('popover');
-        }
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
         setMenuOpen(false);
-      } else {
-        header.classList.remove('is-wide');
-        lastCollapsedWidthRef.current = currentWidth;
-        if (menu.getAttribute('popover') !== 'auto') {
-          menu.setAttribute('popover', 'auto');
-        }
       }
-
-      setIsWide(fits);
-
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-      }
-      rafId = requestAnimationFrame(() => {
-        header.classList.remove('is-measuring');
-      });
     };
 
-    syncLayout(true);
+    const handlePointerDown = (event) => {
+      if (navRef.current && !navRef.current.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    };
 
-    const observer = new ResizeObserver(() => syncLayout(false));
-    observer.observe(header);
-    observer.observe(menu);
-
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('pointerdown', handlePointerDown);
     return () => {
-      observer.disconnect();
-      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
     };
-  }, [navItems, primaryLabel, isSignedIn]);
+  }, [menuOpen]);
 
-  useEffect(() => {
-    const menu = menuRef.current;
-    if (!menu) return undefined;
-
-    const handleToggle = (event) => {
-      setMenuOpen(event.newState === 'open');
-    };
-
-    menu.addEventListener('toggle', handleToggle);
-    return () => menu.removeEventListener('toggle', handleToggle);
-  }, []);
-
-  const closeMobileMenu = () => {
-    const menu = menuRef.current;
-    if (!isWide && menu?.hidePopover) {
-      try {
-        menu.hidePopover();
-      } catch {
-        // popover may already be closed
-      }
-    }
-  };
+  const closeMenu = () => setMenuOpen(false);
 
   const handleActionClick = () => {
-    closeMobileMenu();
+    closeMenu();
     if (primaryAction?.onClick) {
       primaryAction.onClick();
     } else {
@@ -152,18 +78,18 @@ export function Header({
   };
 
   const handleLogoutClick = () => {
-    closeMobileMenu();
+    closeMenu();
     onLogout?.();
   };
 
-  const renderPrimaryControl = (isMobile = false) => {
+  const renderPrimaryButton = (isMobile = false) => {
     if (!primaryAction) return null;
 
     if (primaryAction.to) {
       return (
         <Link
           to={primaryAction.to}
-          onClick={isMobile ? closeMobileMenu : undefined}
+          onClick={closeMenu}
           className={`inline-flex min-h-11 items-center justify-center rounded-lg bg-av-blue px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-av-steel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-av-blue ${
             isMobile ? 'w-full py-2.5' : 'shadow-sm'
           }`}
@@ -186,10 +112,7 @@ export function Header({
 
   return (
     <header
-      ref={headerRef}
-      className={`av-site-header sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md ${
-        isWide ? 'is-wide' : ''
-      } ${className}`.trim()}
+      className={`sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md ${className}`.trim()}
     >
       <a href="#main-content" className="skip-link visually-hidden">
         Skip to main content
@@ -248,55 +171,36 @@ export function Header({
         </div>
       )}
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div
-          ref={innerRef}
-          className="av-header-inner flex h-16 items-center justify-between gap-3 sm:h-18 sm:gap-6"
-        >
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between gap-3 sm:h-18 sm:gap-6">
           <Link
             to={logoTo}
-            onClick={closeMobileMenu}
-            className="inline-flex min-h-11 items-center rounded-lg px-1 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-av-blue"
+            onClick={closeMenu}
+            className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-1 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-av-blue"
           >
             {logo ?? (
               <BrandLogo brandName={brandName} subtitle={brandSubtitle} />
             )}
           </Link>
 
-          <nav aria-label="Primary" className="flex items-center gap-2 sm:gap-3">
-            <button
-              type="button"
-              popoverTarget={menuId}
-              popoverTargetAction="toggle"
-              aria-controls={menuId}
-              aria-expanded={menuOpen}
-              className="av-menu-button inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-av-navy shadow-xs transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-av-blue"
-            >
-              <MenuToggleIcon open={menuOpen} />
-              <span>Menu</span>
-            </button>
-
-            <ul
-              id={menuId}
-              ref={menuRef}
-              className="av-site-menu rounded-xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/15"
-            >
+          <nav
+            ref={navRef}
+            aria-label="Primary"
+            className="flex items-center gap-2 sm:gap-3"
+          >
+            <ul className="hidden items-center gap-1 lg:flex">
               {navItems.map((item) => (
                 <li key={item.to}>
                   <NavLink
                     to={item.to}
                     end={item.end ?? item.to === '/'}
-                    onClick={closeMobileMenu}
-                    className={({ isActive }) => {
-                      const base =
-                        'flex min-h-11 items-center justify-between rounded-lg px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-av-blue';
-                      if (!isActive) {
-                        return `${base} text-slate-700 hover:bg-slate-100 hover:text-av-navy`;
-                      }
-                      return isWide
-                        ? `${base} bg-sky-50 font-semibold text-av-navy underline decoration-av-blue decoration-2 underline-offset-8`
-                        : `${base} border-l-4 border-av-blue bg-sky-50 font-semibold text-av-navy`;
-                    }}
+                    className={({ isActive }) =>
+                      `inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors xl:px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-av-blue ${
+                        isActive
+                          ? 'bg-sky-50 font-semibold text-av-navy underline decoration-av-blue decoration-2 underline-offset-8'
+                          : 'text-slate-700 hover:bg-slate-100 hover:text-av-navy'
+                      }`
+                    }
                   >
                     <span>{item.label}</span>
                     {item.badge && (
@@ -307,34 +211,76 @@ export function Header({
                   </NavLink>
                 </li>
               ))}
-
-              {!isWide && authUser && onLogout && (
-                <li className="av-mobile-only-item mt-2 border-t border-slate-200 pt-2">
-                  <div className="px-3.5 py-1.5 text-xs text-slate-500">
-                    Signed in as{' '}
-                    <strong className="text-av-navy">{authUser.name}</strong>
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="md"
-                    fullWidth
-                    label="Sign out"
-                    onClick={handleLogoutClick}
-                  />
-                </li>
-              )}
-
-              {!isWide && primaryAction && (
-                <li className="av-mobile-only-item mt-2 border-t border-slate-200 pt-2 min-[400px]:hidden">
-                  {renderPrimaryControl(true)}
-                </li>
-              )}
             </ul>
 
             {primaryAction && (
               <div className="hidden items-center min-[400px]:flex">
-                {renderPrimaryControl(false)}
+                {renderPrimaryButton(false)}
               </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-controls={menuId}
+              aria-expanded={menuOpen}
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-av-navy shadow-xs transition-colors hover:bg-slate-50 lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-av-blue"
+            >
+              <MenuIcon open={menuOpen} />
+              <span>Menu</span>
+            </button>
+
+            {menuOpen && (
+              <ul
+                id={menuId}
+                className="absolute top-full right-4 left-4 z-40 mt-2 rounded-xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/15 sm:left-auto sm:right-6 sm:w-80 lg:hidden"
+              >
+                {navItems.map((item) => (
+                  <li key={item.to}>
+                    <NavLink
+                      to={item.to}
+                      end={item.end ?? item.to === '/'}
+                      onClick={closeMenu}
+                      className={({ isActive }) =>
+                        `flex min-h-11 items-center justify-between rounded-lg px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-av-blue ${
+                          isActive
+                            ? 'border-l-4 border-av-blue bg-sky-50 font-semibold text-av-navy'
+                            : 'text-slate-700 hover:bg-slate-100 hover:text-av-navy'
+                        }`
+                      }
+                    >
+                      <span>{item.label}</span>
+                      {item.badge && (
+                        <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+                          {item.badge}
+                        </span>
+                      )}
+                    </NavLink>
+                  </li>
+                ))}
+
+                {authUser && onLogout && (
+                  <li className="mt-2 border-t border-slate-200 pt-2">
+                    <div className="px-3.5 py-1.5 text-xs text-slate-500">
+                      Signed in as{' '}
+                      <strong className="text-av-navy">{authUser.name}</strong>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="md"
+                      fullWidth
+                      label="Sign out"
+                      onClick={handleLogoutClick}
+                    />
+                  </li>
+                )}
+
+                {primaryAction && (
+                  <li className="mt-2 border-t border-slate-200 pt-2 min-[400px]:hidden">
+                    {renderPrimaryButton(true)}
+                  </li>
+                )}
+              </ul>
             )}
           </nav>
         </div>
